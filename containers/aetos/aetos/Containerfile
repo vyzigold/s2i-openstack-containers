@@ -99,6 +99,9 @@ RUN mkdir -p /etc/aetos /var/lib/aetos /var/lib/aetos/tmp /usr/share/aetos && \
     chown aetos:root /var/log/aetos && \
     chown -R aetos:aetos /var/lib/aetos
 
+COPY aetos/scripts/aetos-wsgi /usr/bin/aetos-wsgi
+RUN chmod 755 /usr/bin/aetos-wsgi
+
 # Install config files — each file listed explicitly
 COPY --from=build /configfiles/etc/aetos/api-paste.ini /etc/aetos/api-paste.ini
 COPY common/config/usr/share/aetos/aetos-dist.conf /usr/share/aetos/aetos-dist.conf
@@ -107,10 +110,7 @@ RUN chmod 640 /etc/aetos/api-paste.ini /usr/share/aetos/aetos-dist.conf && \
     chown -R root:aetos /etc/aetos /usr/share/aetos
 
 # Apache httpd setup for WSGI
-RUN mkdir -p /var/www/cgi-bin/aetos && \
-    chmod 755 /var/www/cgi-bin/aetos && \
-    cp -a /usr/bin/aetos-api /var/www/cgi-bin/aetos/ && \
-    sed -i -r 's,^(Listen 80),#\1,' /etc/httpd/conf/httpd.conf && \
+RUN sed -i -r 's,^(Listen 80),#\1,' /etc/httpd/conf/httpd.conf && \
     sed -i -r 's,^(Listen 443),#\1,' /etc/httpd/conf.d/ssl.conf && \
     usermod --append --groups apache aetos
 
